@@ -86,28 +86,6 @@ export const trackContactFormSubmit = (success: boolean): void => {
 };
 
 /**
- * Track downloads (CV/Resume)
- */
-export const trackDownload = (fileName: string): void => {
-  trackEvent({
-    action: "download",
-    category: "file",
-    label: fileName,
-  });
-};
-
-/**
- * Track external link clicks
- */
-export const trackExternalLink = (url: string, label?: string): void => {
-  trackEvent({
-    action: "click",
-    category: "external_link",
-    label: label || url,
-  });
-};
-
-/**
  * Track social media clicks
  */
 export const trackSocialClick = (platform: string): void => {
@@ -142,5 +120,5 @@ declare global {
  * </script>
  *
  * For Plausible (privacy-friendly):
- * <script defer data-domain="himanshu.dev" src="https://plausible.io/js/script.js"></script>
+ * <script defer data-domain="www.iamhimanshu.me" src="https://plausible.io/js/script.js"></script>
  */

@@ -1,159 +1,185 @@
-import React from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useThemeStore } from "../../Store/useThemeStore";
-import { Dock, DockIcon } from "../Ui/dock";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../Ui/tooltip";
-import {
-  GitHubIcon,
-  LinkedInIcon,
-  TwitterIcon,
-  HomeIcon,
-  BlogIcon,
-  SunIcon,
-  MoonIcon,
-} from "../icons/Icons";
-import { SOCIAL_LINKS } from "../../utils/constants";
+import { NAV_ITEMS, PROFILE } from "../../data/portfolio";
+import { CloseIcon, MenuIcon, MoonIcon, SunIcon } from "../icons/Icons";
+import ResumeAction from "../Ui/ResumeAction";
 
 const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useThemeStore();
+  const location = useLocation();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
+  const [scrolled, setScrolled] = useState(false);
 
-  const navLinks = [
-    { name: "Home", path: "/", icon: HomeIcon },
-    { name: "Blog", path: "/blog", icon: BlogIcon },
-  ];
+  const isHome = location.pathname === "/";
 
-  const socialLinks = [
-    {
-      name: "GitHub",
-      url:  SOCIAL_LINKS.github,
-      icon: GitHubIcon,
-    },
-    {
-      name: "LinkedIn",
-      url: SOCIAL_LINKS.linkedin,
-      icon: LinkedInIcon,
-    },
-    {
-      name: "X",
-      url:  SOCIAL_LINKS.twitter,
-      icon: TwitterIcon,
-    },
-  ];
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
 
-  // Handler functions for better code organization
-  const handleNavigation = (path: string) => {
-    navigate(path);
-  };
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
-  const handleSocialClick = (url: string) => {
-    window.open(url, "_blank", "noopener,noreferrer");
-  };
-
-  const handleKeyDown = (
-    e: React.KeyboardEvent,
-    callback: () => void,
-    allowSpace: boolean = true
-  ) => {
-    if (e.key === "Enter" || (allowSpace && e.key === " ")) {
-      e.preventDefault();
-      callback();
+  useEffect(() => {
+    if (!isHome) {
+      setActiveSection(location.pathname.startsWith("/projects/") ? "projects" : "");
+      return;
     }
+
+    const sectionIds = NAV_ITEMS.map((item) => item.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-20% 0px -65% 0px", threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome, location.pathname]);
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    setMenuOpen(false);
+    if (isHome) {
+      e.preventDefault();
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", `/#${id}`);
+        setActiveSection(id);
+      }
+      return;
+    }
+    e.preventDefault();
+    navigate(`/#${id}`);
   };
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto mb-4 flex origin-bottom h-full max-h-14">
-      <div className="fixed bottom-0 inset-x-0 h-16 w-full bg-background to-transparent backdrop-blur-lg [-webkit-mask-image:linear-gradient(to_top,black,transparent)] dark:bg-background"></div>
+    <header
+      className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
+        scrolled
+          ? "border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md"
+          : "border-b border-transparent bg-[var(--bg)]/80 backdrop-blur-sm"
+      }`}
+    >
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        {/* Brand */}
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2.5 text-sm font-bold tracking-tight text-[var(--fg)] hover:opacity-85 transition-opacity"
+          onClick={() => {
+            if (isHome) {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              setActiveSection("");
+            }
+          }}
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent)] font-mono text-[11px] font-semibold text-[var(--accent-fg)]">
+            HK
+          </span>
+          <span className="whitespace-nowrap">{PROFILE.name}</span>
+        </Link>
 
-      <Dock className="z-50 pointer-events-auto relative mx-auto flex min-h-full h-full items-center px-1 bg-background [box-shadow:0_0_0_1px_rgba(0,0,0,.03),0_2px_4px_rgba(0,0,0,.05),0_12px_24px_rgba(0,0,0,.05)] transform-gpu dark:[border:1px_solid_rgba(255,255,255,.1)] dark:[box-shadow:0_-20px_80px_-20px_#ffffff1f_inset] rounded-full">
-        
-        {/* Navigation Links */}
-        {navLinks.map((link) => {
-          const IconComponent = link.icon;
-
-          return (
-            <DockIcon key={link.name}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    className="p-3 rounded-full transition-all duration-200 cursor-pointer text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-200/10 dark:hover:bg-gray-700/30"
-                    onClick={() => handleNavigation(link.path)}
-                    onKeyDown={(e) =>
-                      handleKeyDown(e, () => handleNavigation(link.path))
-                    }
-                    tabIndex={0}
-                    role="button"
-                    aria-label={`Navigate to ${link.name} page`}
-                  >
-                    <IconComponent size={16} />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{link.name}</p>
-                </TooltipContent>
-              </Tooltip>
-            </DockIcon>
-          );
-        })}
-
-        {/* Divider */}
-        <div className="w-px h-10 bg-border" aria-hidden="true"></div>
-
-        {/* Social Links */}
-        {socialLinks.map((social) => {
-          const IconComponent = social.icon;
-          return (
-            <DockIcon key={social.name}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    className="p-3 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200/10 dark:hover:bg-gray-700/20 transition-all duration-200 cursor-pointer"
-                    onClick={() => handleSocialClick(social.url)}
-                    onKeyDown={(e) =>
-                      handleKeyDown(
-                        e,
-                        () => handleSocialClick(social.url),
-                        false
-                      )
-                    }
-                    tabIndex={0}
-                    role="link"
-                    aria-label={`Open ${social.name} profile in new tab`}
-                  >
-                    <IconComponent size={16} />
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{social.name}</p>
-                </TooltipContent>
-              </Tooltip>
-            </DockIcon>
-          );
-        })}
-
-        {/* Divider */}
-        <div className="w-px h-10 bg-border" aria-hidden="true"></div>
-
-        {/* Theme Toggle */}
-        <DockIcon>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                onClick={toggleTheme}
-                onKeyDown={(e) => handleKeyDown(e, toggleTheme)}
-                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-                className="p-3 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200/10 dark:hover:bg-gray-700/20 transition-all duration-200"
+        {/* Desktop Nav */}
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.id)}
+                className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+                }`}
+                aria-current={isActive ? "location" : undefined}
               >
-                {theme === "dark" ? <MoonIcon size={16} /> : <SunIcon size={16} />}
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <p>{theme === "dark" ? "Dark" : "Light"} mode</p>
-            </TooltipContent>
-          </Tooltip>
-        </DockIcon>
-      </Dock>
-    </div>
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2">
+          <div className="hidden sm:block">
+            <ResumeAction variant="nav" label="Resume" />
+          </div>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+          >
+            {theme === "dark" ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)] transition-colors lg:hidden cursor-pointer"
+          >
+            {menuOpen ? <CloseIcon size={17} /> : <MenuIcon size={17} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {menuOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Mobile navigation"
+          className="border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+        >
+          <div className="container-page flex flex-col gap-1 py-3">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                  className={`rounded-md px-3 py-2.5 text-sm font-medium transition-colors ${
+                    isActive
+                      ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                      : "text-[var(--fg-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--fg)]"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+            <div className="mt-2 border-t border-[var(--border)] pt-3">
+              <ResumeAction variant="secondary" label="Download Resume" className="w-full" />
+            </div>
+          </div>
+        </nav>
+      )}
+    </header>
   );
 };
 

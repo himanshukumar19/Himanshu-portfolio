@@ -1,198 +1,257 @@
 import React, { useEffect, useState } from "react";
-import { Typewriter } from "react-simple-typewriter";
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { PROFILE, PROJECTS } from "../../data/portfolio";
+import {
+  CLOCK_UPDATE_INTERVAL,
+  CONTACT_EMAIL,
+  LOCATION,
+  SOCIAL_LINKS,
+} from "../../utils/constants";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  CopyIcon,
+  GitHubIcon,
+  LinkedInIcon,
+  MailIcon,
+  MapPinIcon,
+  XIcon,
+} from "../icons/Icons";
+import ResumeAction from "../Ui/ResumeAction";
+import { trackSocialClick } from "../../utils/analytics";
 
-import ParticlesBg from "../Ui/ParticlesBg";
-import { CLOCK_UPDATE_INTERVAL } from "../../utils/constants";
-
-const Hero: React.FC = () => {
-  return (
-    <section
-      className="relative w-full flex items-end font-['Convergence'] min-h-[25vh] md:min-h-[30vh] pb-2"
-      aria-label="Introduction section"
-    >
-      <ParticlesBg />
-      {/* Top-left fixed badge: IN time (live) */}
-      <TopLeftIST />
-
-      {/* Top-right badge: Location - absolute on mobile, fixed on desktop */}
-      <div
-        className="absolute md:fixed top-2 -right-2 md:right-2 z-40 flex items-center gap-2 px-3 py-1.5 
-                text-xs sm:text-sm font-figtree text-gray-700 dark:text-gray-200 
-                backdrop-blur-sm rounded-md shadow-sm bg-white/80 dark:bg-transparent"
-        aria-label="Location: Hubballi, India"
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-4 h-4 text-gray-500 dark:text-gray-400"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-          aria-hidden="true"
-        >
-          <line x1="2" x2="5" y1="12" y2="12" />
-          <line x1="19" x2="22" y1="12" y2="12" />
-          <line x1="12" x2="12" y1="2" y2="5" />
-          <line x1="12" x2="12" y1="19" y2="22" />
-          <circle cx="12" cy="12" r="7" />
-          <circle cx="12" cy="12" r="3" />
-        </svg>
-        <span>Hubballi, India</span>
-      </div>
-
-      {/* Mobile Layout */}
-      <motion.div
-        className="md:hidden w-full"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-      >
-        {/* Heading + Typewriter on left, Logo on right (centered between texts) */}
-        <div className="flex flex-row items-center justify-between gap-5">
-          <div className="flex-1 space-y-2">
-            <div className="text-[26px] sm:text-3xl font-bold leading-none font-inter text-gray-900 dark:text-white">
-              Hi, I'm Himanshu 👋
-            </div>
-            <div className="font-[Poppins]">
-              <h1 className="text-base sm:text-lg text-gray-700 dark:text-[#DBE6F0]">
-                <div className="flex flex-row items-center justify-start gap-1 sm:gap-2">
-                  <span className="text-gray-500 dark:text-[#8A8A8A]">
-                    I am a
-                  </span>
-                  <span className="text-gray-900 dark:text-white">
-                    <Typewriter
-                      words={[
-                        "MERN Developer.",
-                        "Frontend Developer.",
-                        "Full Stack Developer.",
-                        "Backend Developer.",
-                        "Software Engineer.",
-                        "Web Developer.",
-                      ]}
-                      loop={0}
-                      cursor
-                      cursorStyle="|"
-                      typeSpeed={80}
-                      deleteSpeed={50}
-                      delaySpeed={1500}
-                    />
-                  </span>
-                </div>
-              </h1>
-            </div>
-          </div>
-          <div className="flex-shrink-0">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden">
-              <img
-                src="/PfLogo.png"
-                alt="Himanshu Kumar"
-                className="w-full h-full object-cover rounded-full"
-                width="136"
-                height="136"
-                loading="eager"
-              />
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Desktop Layout - Original */}
-      <div className="hidden md:flex flex-row items-start justify-between w-full gap-4">
-        {/* Left side - Text content */}
-        <div className="w-1/2 space-y-4 lg:space-y-6">
-          <div className="text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight font-inter whitespace-nowrap text-gray-900 dark:text-white">
-            Hi, I'm Himanshu 👋
-          </div>
-
-          <div className="font-[Poppins]">
-            <h1 className="text-xl lg:text-2xl xl:text-3xl text-gray-700 dark:text-[#DBE6F0] -translate-y-2">
-              <div className="flex flex-row items-center justify-start gap-2 whitespace-nowrap">
-                <span className="text-gray-500 dark:text-[#A3A3A3]">
-                  I am a
-                </span>
-                <span className="text-gray-900 dark:text-white whitespace-nowrap">
-                  <Typewriter
-                    words={[
-                      "MERN Developer.",
-                      "Frontend Developer.",
-                      "Full Stack Developer.",
-                      "Backend Developer.",
-                      "Software Engineer.",
-                      "Web Developer.",
-                    ]}
-                    loop={0}
-                    cursor
-                    cursorStyle="|"
-                    typeSpeed={80}
-                    deleteSpeed={50}
-                    delaySpeed={1500}
-                  />
-                </span>
-              </div>
-            </h1>
-          </div>
-        </div>
-
-        {/* Right side - Logo */}
-        <div className="w-1/2 flex justify-end">
-          <div className="w-32 h-32 lg:w-34 lg:h-34 rounded-full overflow-hidden">
-            <img
-              src="/PfLogo.png"
-              alt="Himanshu Kumar"
-              className="w-full h-full object-cover rounded-full"
-              width="136"
-              height="136"
-              loading="eager"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-// Fixed top-left IST badge (outside content width)
-const TopLeftIST: React.FC = () => {
-  const [time, setTime] = useState<string>("--:--:--");
+const LiveISTClock: React.FC = () => {
+  const [time, setTime] = useState("--:--");
 
   useEffect(() => {
     const formatter = new Intl.DateTimeFormat("en-IN", {
       timeZone: "Asia/Kolkata",
       hour: "2-digit",
       minute: "2-digit",
-      second: "2-digit",
       hourCycle: "h23",
     });
-
-    const update = () => {
-      try {
-        const parts = formatter.formatToParts(new Date());
-        const h = parts.find((p) => p.type === "hour")?.value ?? "";
-        const m = parts.find((p) => p.type === "minute")?.value ?? "";
-        const s = parts.find((p) => p.type === "second")?.value ?? "";
-        setTime(`${h}:${m}:${s}`);
-      } catch {
-        setTime("");
-      }
-    };
+    const update = () => setTime(formatter.format(new Date()));
     update();
-    const id = setInterval(update, CLOCK_UPDATE_INTERVAL);
-    return () => clearInterval(id);
+    const id = window.setInterval(update, CLOCK_UPDATE_INTERVAL);
+    return () => window.clearInterval(id);
   }, []);
 
+  return <span className="font-mono tabular-nums">{time} IST</span>;
+};
+
+const Hero: React.FC = () => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${CONTACT_EMAIL}`;
+    }
+  };
+
   return (
-    <div
-      className="absolute md:fixed top-2 -left-2 md:left-2 z-40 flex items-center gap-2 
-                text-green-600 dark:text-green-500 font-mono text-sm sm:text-base 
-                px-4 py-2"
+    <section
+      id="home"
+      className="relative overflow-hidden border-b border-[var(--border)] pt-12 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24"
+      aria-label="Introduction"
     >
-      <span className="text-gray-700 dark:text-gray-300 font-figtree font-medium tracking-normal">
-        IN
-      </span>
-      <span>{time}</span>
-    </div>
+      {/* Subtle architectural grid fading toward edges */}
+      <div
+        className="subtle-grid-bg pointer-events-none absolute inset-0 opacity-45 dark:opacity-30"
+        aria-hidden="true"
+      />
+
+      <div className="container-page relative">
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1.35fr_0.9fr] lg:gap-12">
+          {/* Left: Core positioning & CTAs */}
+          <motion.div
+            className="min-w-0"
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+          >
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--fg-muted)]">
+              <span className="relative flex h-2 w-2" aria-hidden="true">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+              </span>
+              <span>{PROFILE.status}</span>
+            </div>
+
+            <p className="mt-6 font-mono text-xs font-medium uppercase tracking-wider text-[var(--accent)]">
+              {PROFILE.roleLine}
+            </p>
+
+            <h1 className="mt-3 text-[1.95rem] font-extrabold leading-[1.12] tracking-[-0.03em] text-[var(--fg)] sm:text-[2.75rem] lg:text-[3.1rem]">
+              Hi, I'm {PROFILE.name}.
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-lg font-medium leading-[1.45] text-[var(--fg)]/90 sm:text-xl">
+              {PROFILE.heroHeadline}
+            </p>
+
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[var(--fg-muted)]">
+              {PROFILE.heroDescription}
+            </p>
+
+            {/* Primary Actions */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#projects" className="btn-primary">
+                <span>View Projects</span>
+                <ArrowRightIcon size={15} />
+              </a>
+              <ResumeAction variant="secondary" label="Download Resume" />
+              <a href="#contact" className="btn-secondary">
+                <span>Contact Me</span>
+              </a>
+            </div>
+
+            {/* Social & Email Row */}
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2.5 border-t border-[var(--border)] pt-5 text-sm text-[var(--fg-muted)]">
+              <a
+                href={SOCIAL_LINKS.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackSocialClick("GitHub")}
+                className="inline-flex items-center gap-2 hover:text-[var(--fg)] transition-colors"
+              >
+                <GitHubIcon size={16} />
+                <span>GitHub</span>
+              </a>
+              <a
+                href={SOCIAL_LINKS.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackSocialClick("LinkedIn")}
+                className="inline-flex items-center gap-2 hover:text-[var(--fg)] transition-colors"
+              >
+                <LinkedInIcon size={16} />
+                <span>LinkedIn</span>
+              </a>
+              <a
+                href={SOCIAL_LINKS.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackSocialClick("X")}
+                className="inline-flex items-center gap-2 hover:text-[var(--fg)] transition-colors"
+              >
+                <XIcon size={14} />
+                <span>X</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className="inline-flex items-center gap-2 hover:text-[var(--fg)] transition-colors cursor-pointer"
+                aria-label="Copy email address"
+              >
+                {copied ? (
+                  <CheckIcon size={15} className="text-[var(--accent)]" />
+                ) : (
+                  <MailIcon size={16} />
+                )}
+                <span className="break-all">{CONTACT_EMAIL}</span>
+                {copied ? (
+                  <span className="font-mono text-[11px] text-[var(--accent)]">
+                    Copied
+                  </span>
+                ) : (
+                  <CopyIcon size={13} className="opacity-60" />
+                )}
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Right: Structured Engineer Profile Card */}
+          <motion.aside
+            initial={{ opacity: 1, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="surface-card min-w-0 rounded-2xl p-5 sm:p-6"
+            aria-label="Profile overview"
+          >
+            <div className="flex items-center gap-4">
+              <picture>
+                <source srcSet={PROFILE.avatar} type="image/webp" />
+                <img
+                  src={PROFILE.avatarFallback}
+                  alt={PROFILE.name}
+                  width={68}
+                  height={68}
+                  loading="eager"
+                  className="h-[68px] w-[68px] rounded-xl border border-[var(--border)] object-cover"
+                />
+              </picture>
+              <div className="min-w-0">
+                <p className="truncate text-base font-bold text-[var(--fg)]">
+                  {PROFILE.name}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--fg-muted)]">
+                  B.Tech CSE · IIIT Dharwad
+                </p>
+                <div className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--fg-subtle)]">
+                  <MapPinIcon size={13} />
+                  <span>{LOCATION}</span>
+                  <span aria-hidden="true">·</span>
+                  <LiveISTClock />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 border-y border-[var(--border)] py-4 xs:grid-cols-2">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                  Core Focus
+                </p>
+                <p className="mt-1 text-xs font-semibold text-[var(--fg)]">
+                  Backend, APIs &amp; Full-Stack
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                  Applied Focus
+                </p>
+                <p className="mt-1 text-xs font-semibold text-[var(--fg)]">
+                  Real-Time &amp; AI/ML / RAG
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                Featured Case Studies
+              </p>
+              <ul className="mt-2.5 divide-y divide-[var(--border)]">
+                {PROJECTS.map((project) => (
+                  <li key={project.slug}>
+                    <Link
+                      to={`/projects/${project.slug}`}
+                      className="group flex items-center justify-between gap-3 py-2.5 text-sm transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
+                          {project.shortTitle}
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-[var(--fg-subtle)]">
+                          {project.category}
+                        </p>
+                      </div>
+                      <ArrowRightIcon
+                        size={14}
+                        className="text-[var(--fg-subtle)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </motion.aside>
+        </div>
+      </div>
+    </section>
   );
 };
 

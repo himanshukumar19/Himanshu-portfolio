@@ -1,49 +1,60 @@
 import { Helmet } from "@dr.pogodin/react-helmet";
-import { SITE_URL } from "../../utils/constants";
+import { SITE_URL, SOCIAL_LINKS } from "../../utils/constants";
+import type { SEOProps } from "../../Types";
 
-interface SEOProps {
-  title?: string;
-  description?: string;
-  keywords?: string;
-  image?: string;
-  url?: string;
-}
+const DEFAULT_DESCRIPTION =
+  "Himanshu Kumar — Full-Stack Developer focused on backend engineering, scalable web applications, and AI-powered products.";
 
 const SEO: React.FC<SEOProps> = ({
-  title = "Himanshu Kumar",
-  description = "Full Stack Developer from Hubballi, India. Building scalable web applications with the MERN stack and modern technologies.",
-  keywords = "Himanshu Kumar, Full Stack Developer, MERN, React, Node.js, Web Developer, Portfolio",
+  title = "Himanshu Kumar — Full-Stack Developer",
+  description = DEFAULT_DESCRIPTION,
+  keywords = "Himanshu Kumar, Full-Stack Developer, Backend Engineer, AI/ML Applications, IIIT Dharwad, React, Next.js, Node.js, FastAPI, MongoDB, Portfolio",
   image = "/PfLogo.png",
-  url = SITE_URL,
+  url = `${SITE_URL}/`,
+  type = "website",
 }) => {
-  // Structured data for better SEO
+  const absoluteImage = image.startsWith("http")
+    ? image
+    : `${SITE_URL}${image.startsWith("/") ? image : `/${image}`}`;
+  const personImage = `${SITE_URL}/PfLogo.png`;
+  const twitterCard =
+    type === "article" || image !== "/PfLogo.png"
+      ? "summary_large_image"
+      : "summary";
+
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Himanshu Kumar",
-    jobTitle: "Full Stack Developer",
-    description: description,
-    url: url,
-    image: image,
-    sameAs: [
-      "https://github.com/himanshukumar19",
-      "https://www.linkedin.com/in/himanshukumar19/",
-      "https://x.com/himanshu__2109",
-    ],
+    jobTitle: "Full-Stack Developer",
+    description,
+    url: `${SITE_URL}/`,
+    image: personImage,
+    sameAs: [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.twitter],
+    affiliation: {
+      "@type": "CollegeOrUniversity",
+      name: "Indian Institute of Information Technology Dharwad",
+    },
     address: {
       "@type": "PostalAddress",
       addressLocality: "Hubballi",
+      addressRegion: "Karnataka",
       addressCountry: "India",
     },
     knowsAbout: [
+      "Full-Stack Development",
+      "Backend Engineering",
+      "REST APIs",
+      "Socket.IO",
       "React",
+      "Next.js",
       "TypeScript",
       "Node.js",
+      "FastAPI",
       "MongoDB",
-      "Express",
-      "Full Stack Development",
-      "REST APIs",
-      "JavaScript",
+      "ONNX Runtime",
+      "LangChain",
+      "Qdrant",
     ],
   };
 
@@ -52,22 +63,21 @@ const SEO: React.FC<SEOProps> = ({
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
+      <link rel="canonical" href={url} />
 
-      {/* Open Graph / Facebook */}
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={type} />
+      <meta property="og:site_name" content="Himanshu Kumar" />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta property="og:image" content={image} />
+      <meta property="og:image" content={absoluteImage} />
 
-      {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content={url} />
-      <meta property="twitter:title" content={title} />
-      <meta property="twitter:description" content={description} />
-      <meta property="twitter:image" content={image} />
+      <meta name="twitter:card" content={twitterCard} />
+      <meta name="twitter:url" content={url} />
+      <meta name="twitter:title" content={title} />
+      <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={absoluteImage} />
 
-      {/* Structured Data */}
       <script type="application/ld+json">
         {JSON.stringify(structuredData)}
       </script>

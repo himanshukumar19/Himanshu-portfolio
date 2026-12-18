@@ -1,15 +1,25 @@
-// Time intervals
-export const CLOCK_UPDATE_INTERVAL = 1000; // 1 second in milliseconds
+export const CLOCK_UPDATE_INTERVAL = 10_000;
+
+export const SITE_URL = (
+  import.meta.env.VITE_SITE_URL || "https://www.iamhimanshu.me"
+).replace(/\/$/, "");
+
+export const CONTACT_EMAIL = "himanshukumar21994@gmail.com";
+
+export const LOCATION = "Hubballi, India";
 
 export const SOCIAL_LINKS = {
   github: import.meta.env.VITE_GITHUB_URL || "https://github.com/himanshukumar19",
-  linkedin: import.meta.env.VITE_LINKEDIN_URL || "https://www.linkedin.com/in/himanshukumar19/",
+  linkedin:
+    import.meta.env.VITE_LINKEDIN_URL ||
+    "https://www.linkedin.com/in/himanshukumar19/",
   twitter: import.meta.env.VITE_TWITTER_URL || "https://x.com/himanshu__2109",
-  discord: import.meta.env.VITE_DISCORD_URL || "",
-  instagram: import.meta.env.VITE_INSTAGRAM_URL || "",
 } as const;
 
-export const SITE_URL = import.meta.env.VITE_SITE_URL || "https://himanshu.dev";
-
-// Location
-export const LOCATION = "Hubballi, India";
+/**
+ * Resume configuration.
+ * Served directly from `public/Himanshu_Kumar.pdf`.
+ */
+export const RESUME_PATH = "/Himanshu_Kumar.pdf";
+export const RESUME_FILENAME = "Himanshu_Kumar_Resume.pdf";
+export const RESUME_AVAILABLE = true;

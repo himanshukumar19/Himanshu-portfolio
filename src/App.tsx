@@ -4,94 +4,54 @@ import {
   Route,
   useLocation,
 } from "react-router-dom";
-import { lazy, useEffect } from "react";
-import { AnimatePresence, motion, type Transition } from "framer-motion";
+import { lazy, Suspense, useEffect } from "react";
+import { MotionConfig } from "framer-motion";
 import { useThemeStore } from "./Store/useThemeStore";
 import Layout from "./Components/Layout/Layout";
 import Home from "./Pages/Home";
-import Blog from "./Pages/Blog";
-import { TooltipProvider } from "./Components/Ui/tooltip";
 import ErrorBoundary from "./Components/ErrorBoundary";
 import { trackPageView } from "./utils/analytics";
+
+const ProjectDetail = lazy(() => import("./Pages/ProjectDetail"));
 const NotFound = lazy(() => import("./Pages/NotFound"));
 
-// Animation variants
-const pageVariants = {
-  initial: {
-    opacity: 0,
-    y: 0,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-  },
-  exit: {
-    opacity: 0,
-    y: 0,
-  },
-};
-
-const pageTransition: Transition = {
-  type: "tween",
-  ease: "anticipate",
-  duration: 0.3,
-};
-
-// Animated page wrapper component
-const AnimatedPage = ({ children }: { children: React.ReactNode }) => (
-  <motion.div
-    initial="initial"
-    animate="animate"
-    exit="exit"
-    variants={pageVariants}
-    transition={pageTransition}
-  >
-    {children}
-  </motion.div>
+const PageFallback = () => (
+  <div className="container-page flex min-h-[60vh] items-center justify-center">
+    <div className="h-8 w-44 animate-pulse rounded-md bg-[var(--surface-subtle)]" />
+  </div>
 );
 
-// Routes component (needs to be inside Router to use useLocation)
-const AnimatedRoutes = () => {
-  const location = useLocation();
+const RouteEffects = () => {
+  const { pathname, hash } = useLocation();
 
-  // Scroll to top on route change or page load
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    const trackTimer = window.setTimeout(() => {
+      trackPageView(pathname, document.title);
+    }, 0);
+    return () => window.clearTimeout(trackTimer);
+  }, [pathname]);
 
-    // Track page view
-    trackPageView(location.pathname, document.title);
-  }, [location.pathname]);
+  useEffect(() => {
+    if (hash) {
+      const id = hash.replace("#", "");
+      const attemptScroll = () => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+          return true;
+        }
+        return false;
+      };
+      if (!attemptScroll()) {
+        const timer = window.setTimeout(attemptScroll, 80);
+        return () => window.clearTimeout(timer);
+      }
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [pathname, hash]);
 
-  return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route
-          path="/"
-          element={
-            <AnimatedPage>
-              <Home />
-            </AnimatedPage>
-          }
-        />
-        <Route
-          path="/blog"
-          element={
-            <AnimatedPage>
-              <Blog />
-            </AnimatedPage>
-          }
-        />
-        <Route
-          path="*"
-          element={
-            <AnimatedPage>
-              <NotFound />
-            </AnimatedPage>
-          }
-        />
-      </Routes>
-    </AnimatePresence>
-  );
+  return null;
 };
 
 const App = () => {
@@ -103,13 +63,20 @@ const App = () => {
 
   return (
     <ErrorBoundary>
-      <TooltipProvider delayDuration={0} skipDelayDuration={0}>
+      <MotionConfig reducedMotion="user">
         <Router>
+          <RouteEffects />
           <Layout>
-            <AnimatedRoutes />
+            <Suspense fallback={<PageFallback />}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/projects/:slug" element={<ProjectDetail />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
           </Layout>
         </Router>
-      </TooltipProvider>
+      </MotionConfig>
     </ErrorBoundary>
   );
 };

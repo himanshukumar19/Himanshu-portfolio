@@ -1,188 +1,40 @@
-# 💼 Himanshu Kumar - Portfolio
+# Himanshu Kumar — Developer Portfolio
 
-A modern, performant portfolio website built with React 19, TypeScript, and TailwindCSS.
+Full-stack software engineering portfolio showcasing verified projects, backend architecture case studies, skills, education, and contact flows.
 
-## ✨ Features
+**Live site:** [https://www.iamhimanshu.me](https://www.iamhimanshu.me)
 
-- **Modern Tech Stack** - React 19, TypeScript, Vite, TailwindCSS 4
-- **Responsive Design** - Mobile-first approach with seamless desktop experience
-- **Dark/Light Mode** - Theme toggle with localStorage persistence
-- **Interactive Particles** - Dynamic background using tsParticles
-- **Contact Form** - Production-ready with EmailJS integration, validation, and rate limiting
-- **SEO Optimized** - React Helmet Async with proper meta tags
-- **Smooth Animations** - Framer Motion page transitions and scroll effects
-- **Accessibility** - ARIA labels, keyboard navigation, skip links
-- **Type-Safe** - Full TypeScript coverage with strict mode
+## Features
 
-## 🚀 Quick Start
+- **Case-Study Architecture:** Dedicated detail routes (`/projects/glowguide`, `/projects/raahigo`, `/projects/pixel-ui`) with system architecture diagrams, technical decisions, challenges, and live verified screenshots.
+- **Responsive Design System:** Custom light and dark themes powered by CSS design tokens, `Plus Jakarta Sans` + `JetBrains Mono`, sticky active-section navigation, and accessible focus states.
+- **Verified Contact Flow:** EmailJS integration with client validation, honeypot spam protection, rate limiting, and accessible status feedback.
+- **SEO & Metadata:** Canonical URL, Open Graph, Twitter cards, JSON-LD `Person` schema, `robots.txt`, and `sitemap.xml` all aligned to `https://www.iamhimanshu.me`.
+- **Performance:** Zero heavy particle canvases, optimized WebP assets, lazy-loaded case-study/404 routes, and `prefers-reduced-motion` support.
 
-### Prerequisites
+## Tech Stack
 
-- Node.js 18+ 
-- npm or yarn
+- **Core:** React 19, TypeScript 5.8 (strict), Vite 7
+- **Styling:** Tailwind CSS v4 + CSS custom property tokens
+- **Routing & State:** React Router 7, Zustand 5
+- **Motion:** Framer Motion 12 (respects `prefers-reduced-motion`)
+- **Contact & SEO:** `@emailjs/browser`, `@dr.pogodin/react-helmet`
 
-### Installation
+## Local Development
 
 ```bash
-# Clone the repository
-git clone https://github.com/himanshukumar19/Himanshu-Portfolio.git
-
-# Navigate to project directory
-cd Himanshu-Portfolio
-
-# Install dependencies
-npm install --legacy-peer-deps
-
-# Create environment file
+npm install
 cp .env.example .env
-
-# Add your credentials to .env
-```
-
-### Environment Variables
-
-Create a `.env` file in the root directory:
-
-```env
-# EmailJS Configuration (get from https://emailjs.com)
-VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-
-# Site Configuration
-VITE_SITE_URL=https://himanshu-kumar55.vercel.app
-
-# Social Links
-VITE_GITHUB_URL=https://github.com/himanshukumar19
-VITE_LINKEDIN_URL=https://www.linkedin.com/in/himanshukumar19/
-VITE_TWITTER_URL=https://x.com/himanshu__2109
-VITE_DISCORD_URL=
-VITE_INSTAGRAM_URL=
-```
-
-### Development
-
-```bash
-# Start development server
 npm run dev
-
-# Open browser to http://localhost:5173
 ```
 
-### Build for Production
+## Scripts
 
-```bash
-# Create optimized production build
-npm run build
+- `npm run dev` — Start Vite dev server
+- `npm run lint` — Run ESLint
+- `npm run build` — Type-check (`tsc -b`) and build production bundle
+- `npm run preview` — Preview production build locally
 
-# Preview production build
-npm run preview
-```
+## Resume Setup
 
-## 📧 EmailJS Setup
-
-1. Create account at [EmailJS](https://emailjs.com)
-2. Create email service (Gmail, Outlook, etc.)
-3. Create email template with variables: `{{name}}`, `{{email}}`, `{{message}}`
-4. Copy Service ID, Template ID, and Public Key to `.env`
-
-## 📁 Project Structure
-
-```
-src/
-├── Components/
-│   ├── Layout/          # Layout components (Navbar, Layout)
-│   ├── Sections/        # Page sections (Hero, About, Projects, Contact)
-│   ├── Ui/             # Reusable UI components (Particles, SEO, Dock)
-│   └── icons/          # Icon components
-├── Pages/              # Route pages (Home, Blog, Projects, NotFound)
-├── Store/              # Zustand state management (theme)
-├── utils/              # Utility functions and constants
-├── lib/                # Library configurations
-└── Types/              # TypeScript type definitions
-```
-
-## 🛠️ Tech Stack
-
-### Core
-- **React** 19.1.1 - UI library
-- **TypeScript** 5.8.3 - Type safety
-- **Vite** 7.1.2 - Build tool & dev server
-
-### Styling
-- **TailwindCSS** 4.1.13 - Utility-first CSS
-- **Framer Motion** 12.23.24 - Animations
-
-### State & Routing
-- **Zustand** 5.0.8 - State management
-- **React Router** 7.9.1 - Client-side routing
-
-### Features
-- **EmailJS** 4.4.1 - Email service
-- **tsParticles** 3.9.1 - Interactive particles
-- **React Helmet Async** 2.0.5 - SEO meta tags
-- **Radix UI** - Accessible UI primitives
-
-## 🎨 Customization
-
-### Colors
-Update theme colors in `src/index.css`:
-```css
-:root {
-  --background: 0 0% 100%;
-  --foreground: 0 0% 3.9%;
-  /* ... */
-}
-```
-
-### Content
-- Update personal info in `src/Components/Sections/Hero.tsx`
-- Modify projects in `src/Components/Sections/Projects.tsx`
-- Change tech stack in `src/Components/Sections/TechStack.tsx`
-- Update social links in `src/utils/constants.ts`
-
-## 📝 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm run preview` - Preview production build
-- `npm run lint` - Run ESLint
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-```bash
-npm install -g vercel
-vercel
-```
-
-### Netlify
-```bash
-npm run build
-# Upload dist/ folder to Netlify
-```
-
-### GitHub Pages
-```bash
-# Update vite.config.ts with base path
-# Deploy dist/ folder to gh-pages branch
-```
-
-## 📄 License
-
-MIT License - feel free to use this for your own portfolio!
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome!
-
-## 👤 Author
-
-**Himanshu Kumar**
-- GitHub: [@himanshukumar19](https://github.com/himanshukumar19)
-- LinkedIn: [Himanshu Kumar](https://www.linkedin.com/in/himanshukumar19/)
-- Twitter: [@himanshu__2109](https://x.com/himanshu__2109)
-
----
-
-⭐ Star this repo if you found it helpful!
+The resume PDF is served from `public/Himanshu_Kumar.pdf` with `RESUME_AVAILABLE = true` in `src/utils/constants.ts`. Replace that file whenever you want to publish an updated copy.

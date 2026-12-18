@@ -1,58 +1,79 @@
-import { type FC, type SVGProps } from "react";
+export type Theme = "light" | "dark";
 
-// Icon Props Type
-export interface IconProps extends SVGProps<SVGSVGElement> {
-  size?: number;
-  className?: string;
+export interface ThemeStore {
+  theme: Theme;
+  toggleTheme: () => void;
+  initializeTheme: () => void;
 }
 
-// Project Interface
-export interface Project {
-  id: string;
-  title: string;
-  description: string;
-  technologies: string[];
-  github?: string;
-  live?: string;
-  image?: string;
-  featured?: boolean;
-}
-
-// Social Link Interface
-export interface SocialLink {
-  name: string;
-  url: string;
-  icon: FC<IconProps>;
-}
-
-// Navigation Link Interface
-export interface NavLink {
-  name: string;
-  path: string;
-  icon: FC<IconProps>;
-}
-
-// Technology Interface
-export interface Technology {
-  name: string;
-  icon: React.ReactElement;
-}
-
-// SEO Props Interface
 export interface SEOProps {
   title?: string;
   description?: string;
   keywords?: string;
   image?: string;
   url?: string;
+  type?: "website" | "article";
 }
 
-// Theme Type
-export type Theme = "light" | "dark";
+export interface ArchitectureDecision {
+  title: string;
+  detail: string;
+}
 
-// Theme Store Interface
-export interface ThemeStore {
-  theme: Theme;
-  toggleTheme: () => void;
-  initializeTheme: () => void;
+export interface ChallengeSolution {
+  challenge: string;
+  solution: string;
+}
+
+export interface ProjectCaseStudy {
+  slug: "glowguide" | "raahigo" | "pixel-ui";
+  title: string;
+  shortTitle: string;
+  category: string;
+  role: string;
+  tagline: string;
+  summary: string;
+  screenshot: string;
+  screenshotAlt: string;
+  accentLabel: string;
+  technologies: string[];
+  highlights: string[];
+  links: {
+    live?: string;
+    github: string;
+    video?: string;
+  };
+  caseStudy: {
+    overview: string;
+    problemStatement: string;
+    goals: string[];
+    features: { group: string; items: string[] }[];
+    architectureSummary: string;
+    technicalDecisions: ArchitectureDecision[];
+    challenges: ChallengeSolution[];
+    keyEndpointsOrEvents?: { label: string; value: string; note: string }[];
+  };
+}
+
+export interface AdditionalProject {
+  id: string;
+  title: string;
+  summary: string;
+  technologies: string[];
+  github: string;
+  live: string;
+}
+
+export interface SkillCategory {
+  id: string;
+  title: string;
+  description: string;
+  skills: string[];
+}
+
+export interface JourneyItem {
+  phase: string;
+  title: string;
+  description: string;
+  tags: string[];
 }

@@ -1,5 +1,7 @@
 import React from "react";
 import Navbar from "./Navbar";
+import Footer from "./Footer";
+import ScrollProgressBar from "../Ui/ScrollProgressBar";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -7,24 +9,22 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-white text-gray-900 dark:bg-[#08090A] dark:text-white transition-colors duration-300">
-      {/* Skip to content link for accessibility */}
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <a
-        href="#projects"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 
-                 focus:z-50 focus:px-4 focus:py-2 focus:bg-teal-500 focus:text-white 
-                 focus:rounded-lg"
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--accent-fg)]"
       >
-        Skip to projects
+        Skip to main content
       </a>
 
+      <ScrollProgressBar />
       <Navbar />
-      <main
-        id="main-content"
-        className="max-w-4xl mx-auto px-4 xs:px-5 sm:px-6 lg:px-8 pb-24 sm:pb-28"
-      >
+
+      <main id="main-content" className="flex-1">
         {children}
       </main>
+
+      <Footer />
     </div>
   );
 };

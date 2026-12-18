@@ -1,48 +1,44 @@
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 
 const ScrollProgressBar: React.FC = () => {
-  const [scrollScale, setScrollScale] = useState(0);
+  const [progress, setProgress] = useState(0);
   const rafRef = useRef<number | null>(null);
-  const lastScrollRef = useRef(0);
+  const lastRef = useRef(0);
 
-  const updateScrollProgress = useCallback(() => {
+  const update = useCallback(() => {
     const scrollTop = window.scrollY;
-    const docHeight =
-      document.documentElement.scrollHeight - window.innerHeight;
-    const progress = docHeight > 0 ? scrollTop / docHeight : 0;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const next = maxScroll > 0 ? Math.min(1, Math.max(0, scrollTop / maxScroll)) : 0;
 
-    // Only update if change is significant (optimization)
-    if (Math.abs(progress - lastScrollRef.current) > 0.001) {
-      setScrollScale(progress);
-      lastScrollRef.current = progress;
+    if (Math.abs(next - lastRef.current) > 0.002) {
+      setProgress(next);
+      lastRef.current = next;
     }
-
     rafRef.current = null;
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      // Use requestAnimationFrame for smooth 60fps updates
+    const onScroll = () => {
       if (rafRef.current === null) {
-        rafRef.current = requestAnimationFrame(updateScrollProgress);
+        rafRef.current = requestAnimationFrame(update);
       }
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-      }
+      window.removeEventListener("scroll", onScroll);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-  }, [updateScrollProgress]);
+  }, [update]);
 
   return (
-    <div className="fixed top-0 left-0 w-full h-1 bg-transparent z-50">
+    <div
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-transparent"
+      aria-hidden="true"
+    >
       <div
-        className="h-1 bg-teal-400 transition-transform duration-100 ease-linear origin-center"
-        style={{ transform: `scaleX(${scrollScale})` }}
+        className="h-full origin-left bg-[var(--accent)]"
+        style={{ transform: `scaleX(${progress})` }}
       />
     </div>
   );

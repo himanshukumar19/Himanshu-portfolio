@@ -1,9 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemap
-Sitemap: https://himanshu.dev/sitemap.xml
-
-# Block certain paths if needed
-# Disallow: /api/
-# Disallow: /admin/
+Sitemap: https://www.iamhimanshu.me/sitemap.xml

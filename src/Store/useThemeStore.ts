@@ -1,44 +1,56 @@
 import { create } from "zustand";
+import type { Theme, ThemeStore } from "../Types";
 
-interface ThemeStore {
-  theme: "light" | "dark";
-  toggleTheme: () => void;
-  initializeTheme: () => void;
-}
+let transitionTimer: number | undefined;
+
+const getPreferredTheme = (): Theme => {
+  if (typeof window === "undefined") return "dark";
+  try {
+    const saved = localStorage.getItem("theme");
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  } catch {
+    return "dark";
+  }
+};
 
 export const useThemeStore = create<ThemeStore>((set, get) => ({
-  theme: "dark",
+  theme: getPreferredTheme(),
 
   initializeTheme: () => {
-    // Check localStorage first, fallback to dark
-    const savedTheme =
-      (localStorage.getItem("theme") as "light" | "dark") || "dark";
-
-    // Apply to document
-    if (savedTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-
-    // Update state
-    set({ theme: savedTheme });
+    const theme = getPreferredTheme();
+    const root = document.documentElement;
+    root.classList.toggle("dark", theme === "dark");
+    root.style.colorScheme = theme;
+    set({ theme });
   },
 
   toggleTheme: () => {
-    const newTheme = get().theme === "dark" ? "light" : "dark";
+    const newTheme: Theme = get().theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
 
-    // Update document class
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
+    if (transitionTimer !== undefined) {
+      window.clearTimeout(transitionTimer);
+    }
+    root.classList.add("theme-transition");
+    transitionTimer = window.setTimeout(() => {
+      root.classList.remove("theme-transition");
+      transitionTimer = undefined;
+    }, 260);
+
+    root.classList.toggle("dark", newTheme === "dark");
+    root.style.colorScheme = newTheme;
+
+    try {
+      localStorage.setItem("theme", newTheme);
+    } catch {
+      // Ignore storage quota / privacy mode errors.
     }
 
-    // Save to localStorage
-    localStorage.setItem("theme", newTheme);
-
-    // Update state
     set({ theme: newTheme });
   },
 }));
