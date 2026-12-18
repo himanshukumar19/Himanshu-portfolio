@@ -6,7 +6,7 @@ Full-stack software engineering portfolio showcasing verified projects, backend 
 
 ## Features
 
-- **Case-Study Architecture:** Dedicated detail routes (`/projects/glowguide`, `/projects/raahigo`, `/projects/pixel-ui`) with system architecture diagrams, technical decisions, challenges, and live verified screenshots.
+- **Case-Study Architecture:** Dedicated detail routes (`/projects/glowguide`, `/projects/raahigo`, `/projects/pixel-ui`, `/projects/droply`) with system architecture diagrams, technical decisions, challenges, and live verified screenshots.
 - **Responsive Design System:** Custom light and dark themes powered by CSS design tokens, `Plus Jakarta Sans` + `JetBrains Mono`, sticky active-section navigation, and accessible focus states.
 - **Verified Contact Flow:** EmailJS integration with client validation, honeypot spam protection, rate limiting, and accessible status feedback.
 - **SEO & Metadata:** Canonical URL, Open Graph, Twitter cards, JSON-LD `Person` schema, `robots.txt`, and `sitemap.xml` all aligned to `https://www.iamhimanshu.me`.

@@ -412,27 +412,130 @@ export const PROJECTS: ProjectCaseStudy[] = [
       ],
     },
   },
-];
-
-export const ADDITIONAL_PROJECTS: AdditionalProject[] = [
   {
-    id: "droply",
-    title: "Droply — Cloud File Management",
+    slug: "droply",
+    title: "Droply — Cloud File Management Platform",
+    shortTitle: "Droply",
+    category: "Full-Stack · Cloud Storage · Serverless",
+    role: "Creator & Full-Stack Engineer",
+    tagline: "Next.js 15 cloud workspace with Clerk auth, Drizzle ORM & ImageKit CDN",
     summary:
-      "A Next.js 15 cloud file workspace featuring Clerk authentication, Drizzle ORM with Neon serverless PostgreSQL, ImageKit asset delivery, and Zod-validated forms.",
+      "A full-stack cloud file workspace with nested folder organization, drag-and-drop uploads for images and PDFs, star/trash workflows, Clerk authentication, and ImageKit CDN delivery backed by Neon serverless PostgreSQL.",
+    screenshot: "/projects/droply.webp",
+    screenshotAlt:
+      "Droply live homepage featuring dark cloud storage hero, Store your images with ease headline, and Sign In / Sign Up navigation",
+    accentLabel: "Featured Case Study",
     technologies: [
       "Next.js 15",
+      "React 19",
       "TypeScript",
       "Drizzle ORM",
       "Neon Postgres",
       "Clerk",
       "ImageKit",
+      "Tailwind CSS",
+      "HeroUI",
       "Zod",
     ],
-    github: "https://github.com/himanshukumar19/Droply",
-    live: "https://droply-nine.vercel.app",
+    highlights: [
+      "Unified self-referencing PostgreSQL schema in Drizzle ORM (parentId → files.id) powering both files and nested folders with star and soft-trash flags.",
+      "Protected Next.js 15 App Router API routes and dashboard guarded by Clerk middleware with per-user ownership checks on every file and folder operation.",
+      "Server-side ImageKit upload pipeline restricting files to images and PDFs, assigning collision-free UUID keys while preserving original filenames in Postgres.",
+      "Coordinated ImageKit + database deletion using Promise.allSettled on empty-trash so a failed CDN deletion never blocks database cleanup.",
+    ],
+    links: {
+      live: "https://droply-nine.vercel.app/",
+      github: "https://github.com/himanshukumar19/Droply",
+    },
+    caseStudy: {
+      overview:
+        "Droply is a cloud file management workspace built on Next.js 15 (App Router + Turbopack), React 19, TypeScript, and HeroUI. Authentication is delegated to Clerk, metadata lives in Neon serverless PostgreSQL accessed through Drizzle ORM, and binary media uploads/thumbnails are delivered through ImageKit CDN.",
+      problemStatement:
+        "Cloud storage apps need clean hierarchy modeling, strict per-user authorization across nested folders, and reliable synchronization between relational metadata and external object storage when files are uploaded or permanently deleted.",
+      goals: [
+        "Model files and nested folders cleanly inside a single relational schema with type-safe Drizzle queries.",
+        "Enforce authentication and ownership checks across dashboard pages and every /api/files and /api/folders endpoint.",
+        "Prevent filename collisions in cloud storage while keeping original filenames visible to users.",
+        "Keep permanent deletions and empty-trash operations resilient against partial external CDN failures.",
+      ],
+      features: [
+        {
+          group: "File & Media Uploads",
+          items: [
+            "Upload images and PDFs through POST /api/files/upload with MIME-type validation and ImageKit CDN storage.",
+            "Collision-free UUID filenames under /droply/{userId}/[folder/{parentId}/] while retaining the original name in Postgres.",
+            "Automatic thumbnail URLs, download actions, and responsive list/empty/loading states.",
+          ],
+        },
+        {
+          group: "Folders & Organization",
+          items: [
+            "Nested folder creation (POST /api/folders/create) with parent folder ownership verification and UUID path hierarchy.",
+            "Root-level (isNull(parentId)) vs folder-scoped listing with breadcrumb navigation.",
+            "Star/unstar toggling, soft move-to-trash, restore from trash, and confirmation-guarded permanent delete.",
+          ],
+        },
+        {
+          group: "Auth & Interface",
+          items: [
+            "Clerk v6 middleware (clerkMiddleware + createRouteMatcher) protecting /dashboard and API routes.",
+            "Automatic redirect of signed-in users from /sign-in and /sign-up directly to /dashboard.",
+            "Zod + React Hook Form validation schemas, custom toast notifications, and stacked portal confirmation modals.",
+          ],
+        },
+      ],
+      architectureSummary:
+        "Requests pass through Clerk middleware, which permits public landing/auth pages while guarding /dashboard and all /api/* handlers. Authenticated API routes verify userId and parentId ownership against Neon serverless PostgreSQL via Drizzle ORM, streaming validated uploads directly to ImageKit and storing returned CDN/thumbnail URLs and imagekitFileId references for future cleanup.",
+      technicalDecisions: [
+        {
+          title: "Single Self-Referencing files Table",
+          detail:
+            "Storing both files and folders in one PostgreSQL table with a nullable parentId relation (filesRelations) keeps listing, starring, trashing, and root vs nested queries uniform with Drizzle ORM.",
+        },
+        {
+          title: "Clerk Middleware + Route-Level Ownership Checks",
+          detail:
+            "Combining clerkMiddleware protection with explicit and(eq(files.userId, userId), ...) clauses inside every query ensures users can only inspect, create inside, or delete their own records.",
+        },
+        {
+          title: "UUID Storage Keys with Original DB Names",
+          detail:
+            "Uploading objects under {uuid}.{ext} inside user-scoped ImageKit folders eliminates overwrites and unsafe path characters while preserving user-facing filenames inside PostgreSQL.",
+        },
+        {
+          title: "Resilient Empty-Trash Cleanup",
+          detail:
+            "Using Promise.allSettled across ImageKit deleteFile calls lets the backend log remote errors without leaving trashed rows permanently stuck in PostgreSQL.",
+        },
+      ],
+      challenges: [
+        {
+          challenge: "Keeping relational metadata and external ImageKit assets in sync on permanent deletes.",
+          solution:
+            "Stored imagekitFileId alongside each file row and ran ImageKit deletion before removing DB records, using Promise.allSettled on bulk empty-trash.",
+        },
+        {
+          challenge: "Preventing overlapping confirmation dialogs and feedback overlays in the file browser.",
+          solution:
+            "Built custom ModalPortal and ConfirmationModal components with dedicated stacking, backdrop blur, and toast container management.",
+        },
+        {
+          challenge: "Guarding nested folder uploads against cross-user parentId spoofing.",
+          solution:
+            "Validated parentId against userId and isFolder: true in both /api/files/upload and /api/folders/create before persisting or uploading.",
+        },
+      ],
+      keyEndpointsOrEvents: [
+        { label: "POST", value: "/api/files/upload", note: "Validates image/PDF, uploads to ImageKit & inserts DB row" },
+        { label: "POST", value: "/api/folders/create", note: "Creates nested folder with ownership verification" },
+        { label: "GET", value: "/api/files", note: "Lists root or folder-scoped items for the authenticated user" },
+        { label: "DELETE", value: "/api/files/empty-trash", note: "Batch-cleans ImageKit assets via Promise.allSettled & DB" },
+      ],
+    },
   },
 ];
+
+export const ADDITIONAL_PROJECTS: AdditionalProject[] = [];
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {

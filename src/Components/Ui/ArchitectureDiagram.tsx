@@ -148,6 +148,53 @@ const ArchitectureDiagram: React.FC<ArchitectureDiagramProps> = ({ slug }) => {
     );
   }
 
+  if (slug === "droply") {
+    return (
+      <div className="surface-card rounded-xl p-5 sm:p-6">
+        <p className="eyebrow mb-4">Cloud File Storage &amp; Auth Architecture</p>
+
+        <div className="grid grid-cols-1 items-center gap-2 md:grid-cols-[1fr_auto_1.15fr_auto_1fr]">
+          <DiagramNode
+            title="Next.js 15 + HeroUI"
+            subtitle="Dashboard · Tabs · Modals · Forms"
+          />
+          <FlowArrow label="Clerk Auth" />
+          <DiagramNode
+            title="App Router API Routes"
+            subtitle="/api/files · /folders · Ownership checks"
+            highlight
+          />
+          <FlowArrow label="SDK / SQL" />
+          <div className="space-y-2">
+            <DiagramNode
+              title="Neon PostgreSQL"
+              subtitle="Drizzle ORM · Self-ref files table"
+            />
+            <DiagramNode
+              title="ImageKit CDN"
+              subtitle="UUID uploads · Thumbnails · Delete sync"
+            />
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-2.5 border-t border-dashed border-[var(--border)] pt-4 sm:grid-cols-3">
+          <DiagramNode
+            title="Clerk Middleware"
+            subtitle="Guards /dashboard & all /api/* routes"
+          />
+          <DiagramNode
+            title="Nested Folder Tree"
+            subtitle="parentId → files.id · Breadcrumbs"
+          />
+          <DiagramNode
+            title="Trash & Sync Cleanup"
+            subtitle="Soft trash · Promise.allSettled purge"
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="surface-card rounded-xl p-5 sm:p-6">
       <p className="eyebrow mb-4">Component Library & Shop Architecture</p>

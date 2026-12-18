@@ -26,7 +26,7 @@ export interface ChallengeSolution {
 }
 
 export interface ProjectCaseStudy {
-  slug: "glowguide" | "raahigo" | "pixel-ui";
+  slug: "glowguide" | "raahigo" | "pixel-ui" | "droply";
   title: string;
   shortTitle: string;
   category: string;
