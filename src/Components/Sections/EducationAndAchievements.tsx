@@ -4,6 +4,7 @@ import { ACHIEVEMENTS, EDUCATION } from "../../data/portfolio";
 import {
   BadgeCheckIcon,
   CodeIcon,
+  ExternalLinkIcon,
   GraduationCapIcon,
   TrophyIcon,
 } from "../icons/Icons";
@@ -95,6 +96,22 @@ const EducationAndAchievements: React.FC = () => {
                     <p className="mt-1 text-xs leading-relaxed text-[var(--fg-muted)] sm:text-[13px]">
                       {item.detail}
                     </p>
+                    {"links" in item && item.links && (
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {item.links.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--fg)] transition-colors hover:border-[var(--accent)]/50 hover:text-[var(--accent)]"
+                          >
+                            <span>{link.label}</span>
+                            <ExternalLinkIcon size={11} />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </li>
                 );

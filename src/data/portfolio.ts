@@ -4,6 +4,7 @@ import type {
   ProjectCaseStudy,
   SkillCategory,
 } from "../Types";
+import { CODING_PROFILES } from "../utils/constants";
 
 export const PROFILE = {
   name: "Himanshu Kumar",
@@ -611,6 +612,10 @@ export const ACHIEVEMENTS = [
     context: "LeetCode & GeeksforGeeks",
     detail:
       "Solved 600+ algorithmic problems across data structures, algorithms, and competitive programming.",
+    links: [
+      { label: "LeetCode", href: CODING_PROFILES.leetcode },
+      { label: "GeeksforGeeks", href: CODING_PROFILES.geeksforgeeks },
+    ],
   },
   {
     icon: "badge" as const,

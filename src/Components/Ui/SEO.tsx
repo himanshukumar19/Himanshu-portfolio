@@ -1,5 +1,5 @@
 import { Helmet } from "@dr.pogodin/react-helmet";
-import { SITE_URL, SOCIAL_LINKS } from "../../utils/constants";
+import { CODING_PROFILES, SITE_URL, SOCIAL_LINKS } from "../../utils/constants";
 import type { SEOProps } from "../../Types";
 
 const DEFAULT_DESCRIPTION =
@@ -30,7 +30,13 @@ const SEO: React.FC<SEOProps> = ({
     description,
     url: `${SITE_URL}/`,
     image: personImage,
-    sameAs: [SOCIAL_LINKS.github, SOCIAL_LINKS.linkedin, SOCIAL_LINKS.twitter],
+    sameAs: [
+      SOCIAL_LINKS.github,
+      SOCIAL_LINKS.linkedin,
+      SOCIAL_LINKS.twitter,
+      CODING_PROFILES.leetcode,
+      CODING_PROFILES.geeksforgeeks,
+    ],
     affiliation: {
       "@type": "CollegeOrUniversity",
       name: "Indian Institute of Information Technology Dharwad",
